@@ -152,4 +152,179 @@ document.addEventListener('DOMContentLoaded', () => {
             trackInitiateCheckout('Plano Básico (Decline)');
         });
     }
+
+    // Interactive Marquees Logic (Drag & Swipe with inertia)
+    function initInteractiveMarquees() {
+        const tracks = document.querySelectorAll('.marquee-track');
+        if (tracks.length === 0) return;
+
+        tracks.forEach(track => {
+            let isDragging = false;
+            let startX = 0;
+            let initialX = 0;
+            let currentX = 0;
+            const isLeft = track.classList.contains('left');
+            const autoSpeed = isLeft ? -0.8 : 0.8;
+            let velocity = 0;
+            let lastX = 0;
+            let lastTime = 0;
+            let animationFrameId = null;
+            let isVisible = false;
+
+            // Prevent default image drag behavior
+            track.querySelectorAll('img').forEach(img => {
+                img.addEventListener('dragstart', (e) => e.preventDefault());
+            });
+
+            // Allow normal vertical page scrolling but control horizontal gestures
+            track.style.touchAction = 'pan-y';
+            track.style.userSelect = 'none';
+            track.style.webkitUserSelect = 'none';
+
+            let halfWidth = track.scrollWidth / 2;
+            const updateHalfWidth = () => {
+                halfWidth = track.scrollWidth / 2;
+            };
+
+            window.addEventListener('resize', updateHalfWidth);
+            window.addEventListener('load', updateHalfWidth);
+            setTimeout(updateHalfWidth, 1000);
+
+            // Enable JavaScript animation override
+            track.classList.add('js-active');
+
+            function getHalfWidth() {
+                if (halfWidth <= 0) {
+                    halfWidth = track.scrollWidth / 2;
+                }
+                return halfWidth;
+            }
+
+            function animate() {
+                if (!isVisible) return;
+
+                const currentHalfWidth = getHalfWidth();
+
+                if (!isDragging) {
+                    // Decelerate pointer drag momentum, then resume auto scroll
+                    if (Math.abs(velocity) > 0.05) {
+                        currentX += velocity;
+                        velocity *= 0.95; // Deceleration factor
+                    } else {
+                        currentX += autoSpeed;
+                    }
+
+                    // Seamless loop wrap boundaries
+                    if (currentHalfWidth > 0) {
+                        if (currentX <= -currentHalfWidth) {
+                            currentX += currentHalfWidth;
+                        } else if (currentX >= 0) {
+                            currentX -= currentHalfWidth;
+                        }
+                    }
+
+                    track.style.transform = `translateX(${currentX}px)`;
+                }
+
+                animationFrameId = requestAnimationFrame(animate);
+            }
+
+            function startLoop() {
+                isVisible = true;
+                if (!animationFrameId) {
+                    animate();
+                }
+            }
+
+            function pauseLoop() {
+                isVisible = false;
+                if (animationFrameId) {
+                    cancelAnimationFrame(animationFrameId);
+                    animationFrameId = null;
+                }
+            }
+
+            // Intersection Observer to stop calculation when off-screen
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        startLoop();
+                    } else {
+                        pauseLoop();
+                    }
+                });
+            }, { threshold: 0.01 });
+
+            if (track.parentElement) {
+                observer.observe(track.parentElement);
+            }
+
+            // Drag Start Handlers
+            const onDragStart = (e) => {
+                isDragging = true;
+                track.classList.add('dragging');
+                velocity = 0;
+                const clientX = e.type.startsWith('touch') ? e.touches[0].clientX : e.clientX;
+                startX = clientX;
+                initialX = currentX;
+                lastX = clientX;
+                lastTime = performance.now();
+            };
+
+            // Drag Move Handlers
+            const onDragMove = (e) => {
+                if (!isDragging) return;
+                
+                const clientX = e.type.startsWith('touch') ? e.touches[0].clientX : e.clientX;
+                const deltaX = clientX - startX;
+                currentX = initialX + deltaX;
+
+                const currentHalfWidth = getHalfWidth();
+                if (currentHalfWidth > 0) {
+                    if (currentX <= -currentHalfWidth) {
+                        currentX += currentHalfWidth;
+                        initialX += currentHalfWidth;
+                    } else if (currentX >= 0) {
+                        currentX -= currentHalfWidth;
+                        initialX -= currentHalfWidth;
+                    }
+                }
+
+                track.style.transform = `translateX(${currentX}px)`;
+
+                // Compute instantaneous drag velocity for momentum physics
+                const now = performance.now();
+                const dt = now - lastTime;
+                if (dt > 0) {
+                    velocity = (clientX - lastX) / dt * 16.666;
+                }
+                lastX = clientX;
+                lastTime = now;
+            };
+
+            // Drag End Handlers
+            const onDragEnd = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                track.classList.remove('dragging');
+
+                // Cap max velocity to keep it visually pleasing
+                const maxVel = 15;
+                if (velocity > maxVel) velocity = maxVel;
+                if (velocity < -maxVel) velocity = -maxVel;
+            };
+
+            // Mouse Event Listeners
+            track.addEventListener('mousedown', onDragStart);
+            window.addEventListener('mousemove', onDragMove);
+            window.addEventListener('mouseup', onDragEnd);
+
+            // Touch Event Listeners (passive: true to prevent scroll-blocking warnings)
+            track.addEventListener('touchstart', onDragStart, { passive: true });
+            window.addEventListener('touchmove', onDragMove, { passive: true });
+            window.addEventListener('touchend', onDragEnd, { passive: true });
+        });
+    }
+
+    initInteractiveMarquees();
 });

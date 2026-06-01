@@ -333,6 +333,15 @@ body {
     gap: 30px;
     flex-shrink: 0;
     padding: 20px 0;
+    cursor: grab;
+}
+
+.marquee-track.dragging {
+    cursor: grabbing;
+}
+
+.marquee-track.js-active {
+    animation: none !important;
 }
 
 .marquee-track.left {
