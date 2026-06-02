@@ -1969,3 +1969,110 @@ body {
         transform: translateX(50%);
     }
 }
+
+/* Hero Delivery & Rating Section */
+.hero-delivery-rating {
+    margin-top: 25px;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    max-width: 500px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.hero-delivery-rating .delivery-info {
+    font-size: 0.95rem;
+    color: var(--text-dark);
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0;
+}
+
+.hero-delivery-rating .delivery-info .badge-wh {
+    background: #e6f7ed;
+    color: #15803d;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.hero-delivery-rating .delivery-info .badge-em {
+    background: #fef2f2;
+    color: #b91c1c;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.hero-delivery-rating .rating-box {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    justify-content: center;
+    width: 100%;
+}
+
+.hero-delivery-rating .avatar-group {
+    display: flex;
+    align-items: center;
+}
+
+.hero-delivery-rating .avatar-group img {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid var(--white);
+    margin-left: -12px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    object-fit: cover;
+    transition: transform 0.2s ease;
+}
+
+.hero-delivery-rating .avatar-group img:first-child {
+    margin-left: 0;
+}
+
+.hero-delivery-rating .avatar-group img:hover {
+    transform: scale(1.15) translateY(-2px);
+    z-index: 10;
+}
+
+.hero-delivery-rating .rating-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.hero-delivery-rating .rating-text {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--text-dark);
+    letter-spacing: 0.5px;
+}
+
+.hero-delivery-rating .rating-stars {
+    display: flex;
+    gap: 2px;
+}
+
+.hero-delivery-rating .rating-stars i {
+    color: #f59e0b;
+    font-size: 0.9rem;
+}
